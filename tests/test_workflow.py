@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# The test harness intentionally avoids downloading BGE or calling paid/network APIs.
+# The test harness uses mocked services to avoid unnecessary network API calls.
 def install_test_dependency_stubs():
     tik = types.ModuleType("tiktoken")
     class Encoding:
@@ -15,14 +15,6 @@ def install_test_dependency_stubs():
     tik.get_encoding = lambda name: Encoding()
     sys.modules.setdefault("tiktoken", tik)
 
-    st = types.ModuleType("sentence_transformers")
-    class SentenceTransformer:
-        def __init__(self, *a, **k): pass
-        def encode(self, texts, **kwargs):
-            if isinstance(texts, str): return [0.1, 0.2, 0.3]
-            return [[0.1, 0.2, 0.3] for _ in texts]
-    st.SentenceTransformer = SentenceTransformer
-    sys.modules.setdefault("sentence_transformers", st)
 
     ch = types.ModuleType("chromadb")
     class PersistentClient:
@@ -80,7 +72,7 @@ class WorkflowTests(unittest.TestCase):
     def test_frontend_and_health_endpoint(self):
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
-        self.assertIn("Milestone AI", page.text)
+        self.assertIn("DocuMind AI", page.text)
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
         self.assertEqual(health.json()["status"], "ok")

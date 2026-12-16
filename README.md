@@ -1,103 +1,150 @@
-# RAG Milestone AI Workspace
+# DocuMind AI
 
-An integrated document-chat and summarisation application built from the three supplied projects. It uses the original RAG implementation as its foundation: **BAAI/bge-small-en-v1.5** for local embeddings, **ChromaDB** for persistent vector storage, **Gemini** for generation, and **SQLite** for conversation history. A single FastAPI server serves both the API and responsive browser UI.
+An AI-powered document chat and summarisation application built using FastAPI and Retrieval-Augmented Generation (RAG). It uses **Gemini Embedding** for document and query embeddings, **ChromaDB** for vector storage, **Gemini** for answer generation, and **SQLite** for conversation history. A single FastAPI server serves the API and responsive browser UI.
 
 ## Features
 
 - Upload PDF, TXT and Markdown (`.md`) files (20 MB per file by default).
-- Extract PDF text page-by-page; retain source filename and page metadata.
-- Chunk documents using the original RAG chunker and embed with BGE.
-- Persist vectors in ChromaDB; retrieve relevant passages for questions.
-- Gemini answers with numbered passage references; the UI shows source filename, page (when available) and similarity score.
-- Exact unsupported-answer fallback: `I don't have enough information in the provided documents to answer that.`
-- Summarise pasted text or load an uploaded document into the summariser; short, medium and detailed lengths; paragraph and bullet formats; key takeaways.
-- SQLite conversations, message history, new chats and follow-up context.
-- Responsive UI with upload progress, loading/error feedback and navigation.
+- Extract PDF text page-by-page while retaining source filename and page metadata.
+- Split documents into smaller chunks and generate embeddings using Gemini.
+- Store document embeddings in ChromaDB.
+- Retrieve relevant passages to answer user questions.
+- Generate document-grounded answers with numbered source references.
+- Display source filenames, page numbers (when available) and similarity scores.
+- Provide a fallback response when the documents do not contain sufficient information.
+- Summarise pasted text or uploaded documents.
+- Support short, medium and detailed summaries.
+- Generate paragraph summaries, bullet points and key takeaways.
+- Maintain conversations and message history using SQLite.
+- Responsive interface with upload progress, loading indicators and error feedback.
+
+## Technologies Used
+
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Python, FastAPI
+- **Embeddings:** Gemini Embedding (`gemini-embedding-001`)
+- **LLM:** Google Gemini
+- **Vector Database:** ChromaDB
+- **Database:** SQLite
+- **Document Processing:** PyPDF
 
 ## Requirements
 
-- Python 3.11 recommended (Python 3.10+ should work with compatible dependency wheels).
+- Python 3.12 recommended.
 - A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
-- Internet access on first launch to install packages and download the BGE model.
+- Internet connection for Gemini API access and package installation.
 
-## Run locally
+## Run Locally
 
-1. Unzip the project and open a terminal in `rag-milestone-app`.
-2. Create and activate a virtual environment:
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Nivedhitha2008/documind-ai.git
+   ```
+
+2. Open the project folder:
+
+   ```bash
+   cd documind-ai
+   ```
+
+3. Create a virtual environment:
 
    ```bash
    python -m venv .venv
-   # Windows PowerShell:
-   .venv\Scripts\Activate.ps1
-   # macOS/Linux:
-   source .venv/bin/activate
    ```
 
-3. Install packages:
+4. Activate it in Windows PowerShell:
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
+
+5. Install dependencies:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-4. Copy `.env.example` to `.env` and add your key:
+6. Create a `.env` file using `.env.example` and add your Gemini API key:
 
    ```env
-   GEMINI_API_KEY=your_real_key
+   GEMINI_API_KEY=your_gemini_api_key
+   GEMINI_MODEL=gemini-3.5-flash-lite
+   EMBEDDING_MODEL=gemini-embedding-001
    ```
 
-5. Start the app:
+7. Start the application:
 
    ```bash
    python -m uvicorn app:app --host 0.0.0.0 --port 8000
    ```
 
-6. Open `http://localhost:8000`.
+8. Open the application:
 
-The BGE model is downloaded by `sentence-transformers` on first use. The first document upload may take longer while the model is downloaded and loaded.
+   `http://localhost:8000`
 
-## Run on Replit
+**Important:** Never commit your `.env` file or expose your API key on GitHub.
 
-1. In Replit, choose **Create Repl → Import from ZIP** (or upload the ZIP into a new Python Repl).
-2. Upload `rag-milestone-app.zip`, extract it, and make sure `app.py`, `requirements.txt` and `.replit` are at the Repl project root.
-3. Open **Tools → Secrets** (Environment Variables) and add:
-   - Key: `GEMINI_API_KEY`
-   - Value: your Google AI Studio API key
-4. Optionally add `GEMINI_MODEL` with value `gemini-2.5-flash`. The default is already set.
-5. Click **Run**. Replit uses `.replit` to start Uvicorn on `0.0.0.0:8000`; open the Replit web preview.
+## Deployment
 
-Do not paste your API key into source code or commit a `.env` file. Replit Secrets injects the key into the running process as an environment variable.
+DocuMind AI can be deployed as a Python web service on [Render](https://render.com/).
 
-## Resource and storage notes
+Basic deployment configuration:
 
-- BGE is a local transformer model. The first use downloads several hundred MB of model files and requires additional RAM to load. Plan for **at least 4 GB RAM**, with more headroom preferable for larger PDFs or multiple uploads. Low-memory/free Replit instances may fail to load PyTorch or the embedding model; this is a resource limitation, not a Gemini API issue.
-- ChromaDB persists under `chroma_db/`; uploaded source files are stored under `data/uploads/`; SQLite history is stored in `chat_history.sqlite3`. These are generated at runtime and intentionally excluded from the ZIP.
-- Keep the Repl workspace/storage persistent if you need the index and chat history between restarts. Rebuilding the index requires re-uploading source documents if runtime storage was cleared.
-- Gemini API usage is subject to Google's model availability, quotas and terms. No paid third-party hosting is required by this application.
-- The similarity threshold defaults to `0.30` (`SIMILARITY_THRESHOLD`). Adjust cautiously: too high can reject relevant passages; too low can admit weak matches. Similarity scores are retrieval signals, not proof of factual correctness.
+- **Repository:** `Nivedhitha2008/documind-ai`
+- **Branch:** `main`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `python -m uvicorn app:app --host 0.0.0.0 --port $PORT`
+- **Instance Type:** Free
 
-## API endpoints
+Add the following environment variables in the Render dashboard:
+
+| Variable | Value |
+|---|---|
+| `GEMINI_API_KEY` | Your Gemini API key |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `EMBEDDING_MODEL` | `gemini-embedding-001` |
+
+Keep API keys in the hosting provider's environment-variable settings, not in source code.
+
+**Free hosting limitations:** Render Free services can spin down after inactivity and have limited RAM. Their local filesystem is ephemeral, so uploaded documents, ChromaDB indexes and SQLite history may not survive restarts or redeployments. Documents may need to be uploaded again.
+
+## RAG Workflow
+
+1. The user uploads a PDF, TXT or Markdown document.
+2. The application extracts the document text.
+3. The text is divided into smaller chunks.
+4. Gemini generates embeddings for the document chunks.
+5. ChromaDB stores the embeddings.
+6. When the user asks a question, the question is converted into an embedding.
+7. ChromaDB retrieves the most relevant document passages.
+8. Gemini generates an answer using the retrieved context.
+9. The application displays the answer with source references.
+
+## API Endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/health` | App status and model configuration |
-| GET | `/api/documents` | Indexed filenames and chunk counts |
-| POST | `/api/upload` | Multipart document upload and ingestion |
-| POST | `/api/chat` | Document-grounded question and answer |
+| GET | `/api/health` | Application status and model configuration |
+| GET | `/api/documents` | List indexed documents |
+| POST | `/api/upload` | Upload and process documents |
+| POST | `/api/chat` | Ask document-based questions |
 | POST | `/api/conversations` | Create a conversation |
 | GET | `/api/conversations` | List conversations |
-| GET | `/api/conversations/{id}` | Read conversation messages |
+| GET | `/api/conversations/{id}` | Retrieve conversation messages |
 | DELETE | `/api/conversations/{id}` | Delete a conversation |
 | POST | `/api/summarise` | Summarise supplied text |
-| POST | `/api/summarise-document` | Extract an uploaded document for summarisation |
+| POST | `/api/summarise-document` | Summarise an uploaded document |
 
-FastAPI interactive API docs are available at `/docs`.
+FastAPI interactive documentation is available at `/docs`.
 
-## Project structure
+## Project Structure
 
 ```text
-rag-milestone-app/
-├── app.py                  # Unified FastAPI app and API routes
-├── rag/                    # Reused RAG modules from supplied project
+documind-ai/
+├── app.py
+├── rag/
 │   ├── chunker.py
 │   ├── config.py
 │   ├── embeddings.py
@@ -108,27 +155,41 @@ rag-milestone-app/
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
-├── data/                   # Runtime uploads (empty in ZIP)
+├── data/
 ├── tests/
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
-└── .replit
+└── README.md
 ```
 
-## Testing and known limitations
+## Testing
 
-Run the included checks with:
+Run the following commands:
 
 ```bash
 python -m compileall -q app.py rag tests
 python -m unittest discover -s tests -v
 ```
 
-The included unit/integration checks use controlled fake embedding, vector-store and Gemini boundaries so the API workflow can be exercised without downloading a transformer or consuming Gemini quota. They do **not** prove live BGE model inference, real Chroma persistence, Gemini network access, or Replit memory availability. Those require installing the listed dependencies, allowing the model download, setting a valid Gemini key and running in the target environment.
+The tests use controlled components to verify application workflows without requiring live Gemini API calls.
 
-Additional limitations:
-- PDF citations include page numbers when text extraction is possible. Scanned/image-only PDFs need OCR, which is not bundled.
-- TXT and Markdown files do not have page numbers, so citations show the filename only.
-- The answer fallback uses a configurable vector-similarity threshold plus a strict grounded-answer instruction. Retrieval thresholds cannot guarantee perfect detection of every unsupported question.
-- This starter is intended for a single-user/private Repl. It does not include user authentication, per-user document isolation, virus scanning, or production multi-tenant access controls.
+## Limitations
+
+- Scanned or image-only PDFs require OCR, which is not included.
+- TXT and Markdown files do not contain page numbers for citations.
+- Answer accuracy depends on document quality and retrieval relevance.
+- Gemini API usage is subject to model availability, quotas and usage limits.
+- Free hosting may have resource and persistent-storage limitations.
+
+## Author
+
+**Nivedhitha K**
+
+B.E. Computer Science and Engineering (AI & ML)
+
+GitHub: [Nivedhitha2008](https://github.com/Nivedhitha2008)
+
+---
+
+**DocuMind AI — Chat with your documents, understand information, and generate summaries.**

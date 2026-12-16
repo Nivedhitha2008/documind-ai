@@ -31,7 +31,7 @@ def load_settings() -> Settings:
         data_dir=PROJECT_ROOT / os.getenv("DATA_DIR", "data"),
         chroma_dir=PROJECT_ROOT / os.getenv("CHROMA_DIR", "chroma_db"),
         collection_name=os.getenv("COLLECTION_NAME", "documents"),
-        embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
         chunk_size=int(os.getenv("CHUNK_SIZE", "350")),
         chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "50")),
         top_k=int(os.getenv("TOP_K", "4")),

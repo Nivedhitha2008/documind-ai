@@ -4,6 +4,5 @@ python-multipart>=0.0.9
 python-dotenv>=1.0
 google-genai>=1.0
 chromadb>=0.5,<2
-sentence-transformers>=3.0
 pypdf>=4.0
 tiktoken>=0.7

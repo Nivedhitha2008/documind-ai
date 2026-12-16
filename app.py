@@ -32,7 +32,7 @@ ALLOWED = {".pdf", ".txt", ".md"}
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "20")) * 1024 * 1024
 SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.30"))
 
-app = FastAPI(title="RAG Milestone AI Workspace", version="1.0.0")
+app = FastAPI(title="DocuMind AI", version="1.0.0")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 pipeline = RAGPipeline(settings)
 
@@ -68,7 +68,7 @@ def now():
 
 def require_gemini():
     if not settings.gemini_api_key:
-        raise HTTPException(503, "Gemini is not configured. Add GEMINI_API_KEY in Replit Secrets.")
+        raise HTTPException(503, "Gemini is not configured. Add GEMINI_API_KEY to your environment variables.")
     return pipeline.generator
 
 
@@ -147,6 +147,8 @@ async def upload_document(file: UploadFile = File(...)):
         pipeline.store.delete_source(filename)
         pipeline.store.add(chunks, vectors)
     except Exception as exc:
+        import traceback
+        traceback.print_exc()
         destination.unlink(missing_ok=True)
         raise HTTPException(500, f"Could not process document: {exc}") from exc
     return {"message": f"{filename} indexed successfully.", "filename": filename,

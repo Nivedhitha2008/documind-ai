@@ -37,7 +37,10 @@ class RAGPipeline:
 
     @cached_property
     def embedder(self) -> Embedder:
-        return Embedder(self.settings.embedding_model)
+        return Embedder(
+            self.settings.embedding_model,
+            self.settings.gemini_api_key,
+        )
 
     @cached_property
     def store(self) -> VectorStore:

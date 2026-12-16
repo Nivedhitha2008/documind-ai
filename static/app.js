@@ -114,8 +114,7 @@ function addMessage(role, content, sources = []) {
 
     const meta = document.createElement("div");
     meta.className = "message-meta";
-    meta.textContent = role === "user" ? "You" : "Milestone AI";
-    el.appendChild(meta);
+    meta.textContent = role === "user" ? "You" : "DocuMind AI";    el.appendChild(meta);
 
     $("messages").appendChild(el);
     $("messages").scrollTop = $("messages").scrollHeight;
@@ -312,7 +311,7 @@ $("documentList").addEventListener("click", e => {
         const h = await api("/api/health");
 
         $("modelStatus").textContent =
-            h.embedding_model.includes("bge") ? "BGE embeddings" : "Embeddings ready";
+            h.embedding_model.includes("gemini") ? "Gemini embeddings" : "Embeddings ready";
 
         if (!h.gemini_configured) {
             toast("Add GEMINI_API_KEY in environment variables to enable Gemini.");

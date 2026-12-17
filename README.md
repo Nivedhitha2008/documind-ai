@@ -2,6 +2,10 @@
 
 An AI-powered document chat and summarisation application built using FastAPI and Retrieval-Augmented Generation (RAG). It uses **Gemini Embedding** for document and query embeddings, **ChromaDB** for vector storage, **Gemini** for answer generation, and **SQLite** for conversation history. A single FastAPI server serves the API and responsive browser UI.
 
+## 🔗 Project Links
+
+- **Live Demo:** [Try DocuMind AI](https://documind-ai-ahl0.onrender.com)
+- **GitHub Repository:** [View Source Code](https://github.com/Nivedhitha2008/documind-ai)
 ## Features
 
 - Upload PDF, TXT and Markdown (`.md`) files (20 MB per file by default).
